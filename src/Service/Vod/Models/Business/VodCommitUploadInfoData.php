@@ -37,6 +37,12 @@ class VodCommitUploadInfoData extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string Mid = 4;</code>
      */
     protected $Mid = '';
+    /**
+     * 图片媒资 id；图片媒资上传成功时返回
+     *
+     * Generated from protobuf field <code>string Pid = 5;</code>
+     */
+    protected $Pid = '';
 
     /**
      * Constructor.
@@ -52,6 +58,8 @@ class VodCommitUploadInfoData extends \Google\Protobuf\Internal\Message
      *           视频元信息 
      *     @type string $Mid
      *           素材 id 
+     *     @type string $Pid
+     *           图片媒资 id；图片媒资上传成功时返回
      * }
      */
     public function __construct($data = NULL) {
@@ -169,6 +177,32 @@ class VodCommitUploadInfoData extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->Mid = $var;
+
+        return $this;
+    }
+
+    /**
+     * 图片媒资 id；图片媒资上传成功时返回
+     *
+     * Generated from protobuf field <code>string Pid = 5;</code>
+     * @return string
+     */
+    public function getPid()
+    {
+        return $this->Pid;
+    }
+
+    /**
+     * 图片媒资 id；图片媒资上传成功时返回
+     *
+     * Generated from protobuf field <code>string Pid = 5;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setPid($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->Pid = $var;
 
         return $this;
     }

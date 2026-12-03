@@ -19,6 +19,12 @@ class VodApplyUploadInfoData extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>.Byteplus.Vod.Models.Business.VodUploadAddress UploadAddress = 1;</code>
      */
     protected $UploadAddress = null;
+    /**
+     * 内网上传信息。仅 ClientNetWorkMode 为 vpc-inner 时返回
+     *
+     * Generated from protobuf field <code>.Byteplus.Vod.Models.Business.VpcTosUploadAddress VpcTosUploadAddress = 3;</code>
+     */
+    protected $VpcTosUploadAddress = null;
 
     /**
      * Constructor.
@@ -28,6 +34,8 @@ class VodApplyUploadInfoData extends \Google\Protobuf\Internal\Message
      *
      *     @type \Byteplus\Service\Vod\Models\Business\VodUploadAddress $UploadAddress
      *           1001 阶段返回信息 
+     *     @type \Byteplus\Service\Vod\Models\Business\VpcTosUploadAddress $VpcTosUploadAddress
+     *           内网上传信息。仅 ClientNetWorkMode 为 vpc-inner 时返回
      * }
      */
     public function __construct($data = NULL) {
@@ -67,6 +75,42 @@ class VodApplyUploadInfoData extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkMessage($var, \Byteplus\Service\Vod\Models\Business\VodUploadAddress::class);
         $this->UploadAddress = $var;
+
+        return $this;
+    }
+
+    /**
+     * 内网上传信息。仅 ClientNetWorkMode 为 vpc-inner 时返回
+     *
+     * Generated from protobuf field <code>.Byteplus.Vod.Models.Business.VpcTosUploadAddress VpcTosUploadAddress = 3;</code>
+     * @return \Byteplus\Service\Vod\Models\Business\VpcTosUploadAddress|null
+     */
+    public function getVpcTosUploadAddress()
+    {
+        return $this->VpcTosUploadAddress;
+    }
+
+    public function hasVpcTosUploadAddress()
+    {
+        return isset($this->VpcTosUploadAddress);
+    }
+
+    public function clearVpcTosUploadAddress()
+    {
+        unset($this->VpcTosUploadAddress);
+    }
+
+    /**
+     * 内网上传信息。仅 ClientNetWorkMode 为 vpc-inner 时返回
+     *
+     * Generated from protobuf field <code>.Byteplus.Vod.Models.Business.VpcTosUploadAddress VpcTosUploadAddress = 3;</code>
+     * @param \Byteplus\Service\Vod\Models\Business\VpcTosUploadAddress $var
+     * @return $this
+     */
+    public function setVpcTosUploadAddress($var)
+    {
+        GPBUtil::checkMessage($var, \Byteplus\Service\Vod\Models\Business\VpcTosUploadAddress::class);
+        $this->VpcTosUploadAddress = $var;
 
         return $this;
     }

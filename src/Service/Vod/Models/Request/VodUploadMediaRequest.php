@@ -73,6 +73,12 @@ class VodUploadMediaRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>bool SupportParseManifest = 16;</code>
      */
     protected $SupportParseManifest = false;
+    /**
+     * 客户端网络环境。vpc-inner 使用 TOS 内网上传，默认使用公网
+     *
+     * Generated from protobuf field <code>string ClientNetWorkMode = 17;</code>
+     */
+    protected $ClientNetWorkMode = '';
 
     /**
      * Constructor.
@@ -100,6 +106,8 @@ class VodUploadMediaRequest extends \Google\Protobuf\Internal\Message
      *           上传域名偏好 
      *     @type bool $SupportParseManifest
      *           支持解析hls Manifest 
+     *     @type string $ClientNetWorkMode
+     *           客户端网络环境。vpc-inner 使用 TOS 内网上传，默认使用公网
      * }
      */
     public function __construct($data = NULL) {
@@ -363,6 +371,32 @@ class VodUploadMediaRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkBool($var);
         $this->SupportParseManifest = $var;
+
+        return $this;
+    }
+
+    /**
+     * 客户端网络环境。vpc-inner 使用 TOS 内网上传，默认使用公网
+     *
+     * Generated from protobuf field <code>string ClientNetWorkMode = 17;</code>
+     * @return string
+     */
+    public function getClientNetWorkMode()
+    {
+        return $this->ClientNetWorkMode;
+    }
+
+    /**
+     * 客户端网络环境。vpc-inner 使用 TOS 内网上传，默认使用公网
+     *
+     * Generated from protobuf field <code>string ClientNetWorkMode = 17;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setClientNetWorkMode($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->ClientNetWorkMode = $var;
 
         return $this;
     }

@@ -61,6 +61,12 @@ class VodUploadMaterialRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string UploadHostPrefer = 8;</code>
      */
     protected $UploadHostPrefer = '';
+    /**
+     * 客户端网络环境。vpc-inner 使用 TOS 内网上传，默认使用公网
+     *
+     * Generated from protobuf field <code>string ClientNetWorkMode = 9;</code>
+     */
+    protected $ClientNetWorkMode = '';
 
     /**
      * Constructor.
@@ -84,6 +90,8 @@ class VodUploadMaterialRequest extends \Google\Protobuf\Internal\Message
      *           上传中文件的文件后缀 
      *     @type string $UploadHostPrefer
      *           上传域名偏好 
+     *     @type string $ClientNetWorkMode
+     *           客户端网络环境。vpc-inner 使用 TOS 内网上传，默认使用公网
      * }
      */
     public function __construct($data = NULL) {
@@ -295,6 +303,32 @@ class VodUploadMaterialRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->UploadHostPrefer = $var;
+
+        return $this;
+    }
+
+    /**
+     * 客户端网络环境。vpc-inner 使用 TOS 内网上传，默认使用公网
+     *
+     * Generated from protobuf field <code>string ClientNetWorkMode = 9;</code>
+     * @return string
+     */
+    public function getClientNetWorkMode()
+    {
+        return $this->ClientNetWorkMode;
+    }
+
+    /**
+     * 客户端网络环境。vpc-inner 使用 TOS 内网上传，默认使用公网
+     *
+     * Generated from protobuf field <code>string ClientNetWorkMode = 9;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setClientNetWorkMode($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->ClientNetWorkMode = $var;
 
         return $this;
     }

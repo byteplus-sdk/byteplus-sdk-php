@@ -11,10 +11,15 @@ use GuzzleHttp\Handler\CurlHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Request;
+use GuzzleHttp\Psr7\NoSeekStream;
+use GuzzleHttp\Psr7\LimitStream;
+use GuzzleHttp\Psr7\Stream;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\RetryMiddleware;
 use Throwable;
 use Byteplus\Service\Vod\Models\Business\StorageClassType;
+use Byteplus\Service\Vod\Models\Business\PartUploadInfo;
+use Byteplus\Service\Vod\Models\Business\VpcTosUploadAddress;
 use Byteplus\Service\Vod\Models\Business\VodStoreInfo;
 use Byteplus\Service\Vod\Models\Request\VodApplyUploadInfoRequest;
 use Byteplus\Service\Vod\Models\Request\VodCommitUploadInfoRequest;
@@ -26,6 +31,11 @@ use Byteplus\Service\Vod\Vod;
 
 const MinChunkSize = 1024 * 1024 * 20;
 const LargeFileSize = 1024 * 1024 * 1024;
+const UploadModeDirect = "direct";
+const UploadModePart = "part";
+const HeaderRequestId = "x-tos-request-id";
+const HeaderEtag = "ETag";
+const QuickCompleteModeEnable = "enable";
 
 class VodUpload extends Vod
 {
@@ -50,6 +60,7 @@ class VodUpload extends Vod
         $applyRequest->setFileExtension($vodUploadMediaRequest->getFileExtension());
         $applyRequest->setStorageClass($vodUploadMediaRequest->getStorageClass());
         $applyRequest->setUploadHostPrefer($vodUploadMediaRequest->getUploadHostPrefer());
+        $applyRequest->setClientNetWorkMode($vodUploadMediaRequest->getClientNetWorkMode());
         $resp = $this->upload($applyRequest, $vodUploadMediaRequest->getFilePath());
         if ($resp[0] != 0) {
             throw new Exception($resp[1]);
@@ -153,6 +164,7 @@ class VodUpload extends Vod
                     $applyRequest->setFileName($segmentFileName);
                     $applyRequest->setStorageClass($vodUploadMediaRequest->getStorageClass());
                     $applyRequest->setUploadHostPrefer($vodUploadMediaRequest->getUploadHostPrefer());
+                    $applyRequest->setClientNetWorkMode($vodUploadMediaRequest->getClientNetWorkMode());
                     $applyRequest->setFileType("object");
                     $resp = $this->upload($applyRequest, $segment['filePath']);
                     if ($resp[0] != 0) {
@@ -178,6 +190,7 @@ class VodUpload extends Vod
         $applyRequest->setFileName($vodUploadMaterialRequest->getFileName());
         $applyRequest->setFileExtension($vodUploadMaterialRequest->getFileExtension());
         $applyRequest->setUploadHostPrefer($vodUploadMaterialRequest->getUploadHostPrefer());
+        $applyRequest->setClientNetWorkMode($vodUploadMaterialRequest->getClientNetWorkMode());
         $resp = $this->upload($applyRequest, $vodUploadMaterialRequest->getFilePath());
         if ($resp[0] != 0) {
             throw new Exception($resp[1]);
@@ -201,9 +214,24 @@ class VodUpload extends Vod
             return array(-1, "file not exists", "", "");
         }
         try {
+            $applyRequest->setFileSize(filesize($filePath));
             $response = $this->applyUploadInfo($applyRequest);
             if ($response->getResponseMetadata()->getError() != null) {
                 return array(-1, $response->getResponseMetadata()->serializeToJsonString(), "", "");
+            }
+
+            // 内网上传
+            $vpcTosUploadAddress = $response->getResult()->getData()->getVpcTosUploadAddress();
+            if ($vpcTosUploadAddress != null) {
+                $vpcRespCode = $this->vpcUploadFile($vpcTosUploadAddress, $filePath);
+                if ($vpcRespCode != 0){
+                    return array(-1, "vpc upload " . $filePath . " error", "", "");
+                }
+
+                $uploadAddress = $response->getResult()->getData()->getUploadAddress();
+                $oid = ($uploadAddress->getStoreInfos())[0]->getStoreUri();
+                $session = $uploadAddress->getSessionKey();
+                return array(0, "", $session, $oid);
             }
 
             $uploadAddress = $response->getResult()->getData()->getUploadAddress();
@@ -401,4 +429,149 @@ class VodUpload extends Vod
     }
 
 
+    public function vpcUploadFile(VpcTosUploadAddress $vpcUploadInfo, string $filePath): int
+    {
+        if (!file_exists($filePath)) {
+            return -1;
+        }
+
+        if ($vpcUploadInfo->getQuickCompleteMode() == QuickCompleteModeEnable) {
+            return 0;
+        }
+
+        $handlerStack = HandlerStack::create(new CurlHandler());
+        $handlerStack->push(Middleware::retry($this->retryDecider(), $this->retryDelay()));
+
+        $timeout = 900.0;
+
+        $client = new Client([
+            'timeout' => $timeout,
+            'handler' => $handlerStack,
+        ]);
+
+        if ($vpcUploadInfo->getUploadMode() == UploadModeDirect) {
+            return $this->vpcPut($vpcUploadInfo->getPutUrl(), $filePath, $client, iterator_to_array($vpcUploadInfo->getPutUrlHeaders()));
+        } else if ($vpcUploadInfo->getUploadMode() == UploadModePart) {
+            return $this->vpcPartUpload($vpcUploadInfo->getPartUploadInfo(), $filePath,  $client);
+        }
+        return -1;
+    }
+
+    private function vpcPartUpload(PartUploadInfo $partUploadInfo, string $filePath, Client $client): int
+    {
+        $fileSize = filesize($filePath);
+        $chunkSize = $partUploadInfo->getPartSize();
+        $num = floor($fileSize / $chunkSize);
+        if ($fileSize % $chunkSize == 0) {
+            $num--;
+        }
+
+        $partUrls = iterator_to_array($partUploadInfo->getPartPutUrls());
+        $completeBody = ['Parts' => []];
+
+
+        for ($i = 0; $i < $num; $i++) {
+            $partNumber = $i + 1;
+
+            $partResp = $this->vpcPartPut($partUrls[$i],$filePath, $i * $chunkSize, $chunkSize, $client,[]);
+            if ($partResp['res'] != 0){
+                return -1;
+            }
+            $completeBody['Parts'][] = ['PartNumber'=>$partNumber, 'ETag'=>$partResp['etag']];
+        }
+
+        $lastChunkSize = $fileSize - $num * $chunkSize;
+
+        $partResp = $this->vpcPartPut($partUrls[$i],$filePath, $num * $chunkSize, $lastChunkSize, $client,[]);
+        if ($partResp['res'] != 0){
+            return -1;
+        }
+        $completeBody['Parts'][] = ['PartNumber'=>$num+1, 'ETag'=>$partResp['etag']];
+        $postBody = json_encode($completeBody);
+
+        return $this->vpcPost($partUploadInfo->getCompletePartUrl(), $postBody, $client, iterator_to_array($partUploadInfo->getCompleteUrlHeaders()));
+    }
+
+    public function vpcPartPut(string $url, string $filePath,int $offset, int $partSize, Client $client, array $headers): array
+    {
+        $res = ['res'=>0];
+        try {
+            $file = fopen($filePath, 'r');
+            $fileSize = filesize($filePath);
+            if ($offset < 0 || $offset > $fileSize) {
+                throw new Exception('invalid offset');
+            } else if ($offset > 0) {
+                fseek($file, $offset, 0);
+            }
+
+            $body = new NoSeekStream(new LimitStream(new Stream($file), $partSize, $offset));
+            $headers['Content-Length'] = $partSize;
+
+            $response = $client->put($url, ["body" => $body, "headers" => $headers]);
+            if ($response == null || $response->getStatusCode() != 200) {
+                $reqId = $response->getHeaderLine(HeaderRequestId);
+                echo 'Vpc Part Upload Failed. Req Id: ' . $reqId . PHP_EOL;
+                $res['res'] = -1;
+                return $res;
+            }
+
+            $etag = $response->getHeaderLine(HeaderEtag);
+            $res['etag'] = $etag;
+        } catch (Exception $e) {
+            echo $e, "\n";
+            $res['res'] = -2;
+            return $res;
+        } catch (Throwable $e) {
+            echo $e, "\n";
+            $res['res'] = -2;
+            return $res;
+        }
+
+        return $res;
+    }
+
+    public function vpcPost(string $url,string $body, Client $client, array $headers): int
+    {
+        try {
+            $response = $client->post($url, ["body" => $body, "headers" => $headers]);
+
+            if ($response == null || $response->getStatusCode() != 200) {
+                $reqId = $response->getHeaderLine(HeaderRequestId);
+                echo 'Vpc Direct Upload Failed. Req Id: ' . $reqId . PHP_EOL;
+                return -1;
+            }
+
+        } catch (Exception $e) {
+            echo $e, "\n";
+            return -2;
+        } catch (Throwable $e) {
+            echo $e, "\n";
+            return -2;
+        }
+        return 0;
+    }
+
+    public function vpcPut(string $url, string $filePath, Client $client, array $headers): int
+    {
+        try {
+            $file = fopen($filePath, 'r');
+            $body = new NoSeekStream(new Stream($file));
+
+            $response = $client->put($url, ["body" => $body, "headers" => $headers]);
+            if ($response == null || $response->getStatusCode() != 200) {
+                $reqId = $response->getHeaderLine(HeaderRequestId);
+                echo 'Vpc Direct Upload Failed. Req Id: ' . $reqId . PHP_EOL;
+                return -1;
+            }
+
+        } catch (Exception $e) {
+            echo $e, "\n";
+            return -2;
+        } catch (Throwable $e) {
+            echo $e, "\n";
+            return -2;
+        }
+
+        return 0;
+    }
 }

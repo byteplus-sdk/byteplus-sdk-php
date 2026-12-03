@@ -61,6 +61,10 @@ class ApplyUploadInfoParam extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string UploadHostPrefer = 12;</code>
      */
     protected $UploadHostPrefer = '';
+    /**
+     * Generated from protobuf field <code>string ClientNetWorkMode = 13;</code>
+     */
+    protected $ClientNetWorkMode = '';
 
     /**
      * Constructor.
@@ -80,6 +84,7 @@ class ApplyUploadInfoParam extends \Google\Protobuf\Internal\Message
      *     @type string $Md5
      *     @type int $StorageClass
      *     @type string $UploadHostPrefer
+     *     @type string $ClientNetWorkMode
      * }
      */
     public function __construct($data = NULL) {
@@ -347,6 +352,28 @@ class ApplyUploadInfoParam extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->UploadHostPrefer = $var;
+
+        return $this;
+    }
+
+    /**
+     * Generated from protobuf field <code>string ClientNetWorkMode = 13;</code>
+     * @return string
+     */
+    public function getClientNetWorkMode()
+    {
+        return $this->ClientNetWorkMode;
+    }
+
+    /**
+     * Generated from protobuf field <code>string ClientNetWorkMode = 13;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setClientNetWorkMode($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->ClientNetWorkMode = $var;
 
         return $this;
     }

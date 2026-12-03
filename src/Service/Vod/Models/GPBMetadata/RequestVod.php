@@ -21,7 +21,7 @@ class RequestVod
         \Byteplus\Service\Vod\Models\GPBMetadata\VodCdn::initOnce();
         $pool->internalAddGeneratedFile(
             '
-º}
+®~
 &byteplus/vod/request/request_vod.protoByteplus.Vod.Models.Request(byteplus/vod/business/vod_workflow.proto&byteplus/vod/business/vod_upload.proto&byteplus/vod/business/vod_common.proto#byteplus/vod/business/vod_cdn.proto"ô
 VodGetAllPlayInfoRequest
 Vids (	
@@ -94,7 +94,7 @@ PlayConfig (	
 	SpaceName (	A
 URLSets (20.Byteplus.Vod.Models.Business.VodUrlUploadURLSet"/
 VodQueryUploadTaskInfoRequest
-JobIds (	"ø
+JobIds (	"⁄
 VodApplyUploadInfoRequest
 	SpaceName (	
 
@@ -104,7 +104,8 @@ SessionKey (	
 FileName (	
 StorageClass (
 FileExtension (	
-UploadHostPrefer (	"ı
+UploadHostPrefer (	
+ClientNetWorkMode	 (	"ê
 VodUploadMediaRequest
 	SpaceName (	
 FilePath (	
@@ -115,7 +116,8 @@ SessionKey (	
 FileExtension (	
 VodUploadSource (	
 UploadHostPrefer	 (	
-SupportParseManifest ("Ω
+SupportParseManifest (
+ClientNetWorkMode (	"ÿ
 VodUploadMaterialRequest
 	SpaceName (	
 FilePath (	
@@ -124,7 +126,8 @@ SessionKey (	
 FileType (	
 FileName (	
 FileExtension (	
-UploadHostPrefer (	"©
+UploadHostPrefer (	
+ClientNetWorkMode	 (	"ƒ
 VodUploadObjectRequest
 	SpaceName (	
 FilePath (	
@@ -132,7 +135,8 @@ SessionKey (	
 	Functions (	
 FileName (	
 FileExtension (	
-UploadHostPrefer (	"Ö
+UploadHostPrefer (	
+ClientNetWorkMode (	"Ö
 VodCommitUploadInfoRequest
 	SpaceName (	
 

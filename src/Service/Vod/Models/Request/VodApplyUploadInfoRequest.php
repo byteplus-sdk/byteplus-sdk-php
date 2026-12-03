@@ -26,7 +26,8 @@ class VodApplyUploadInfoRequest extends \Google\Protobuf\Internal\Message
      */
     protected $SessionKey = '';
     /**
-     * 上传的文件大小，单位为字节，非必填参数 
+     * 上传的文件大小，单位为字节。ClientNetWorkMode 为 vpc-inner
+     * 时必须传真实正数大小
      *
      * Generated from protobuf field <code>double FileSize = 3;</code>
      */
@@ -61,6 +62,12 @@ class VodApplyUploadInfoRequest extends \Google\Protobuf\Internal\Message
      * Generated from protobuf field <code>string UploadHostPrefer = 8;</code>
      */
     protected $UploadHostPrefer = '';
+    /**
+     * 客户端网络环境。vpc-inner 使用 TOS 内网上传，默认使用公网
+     *
+     * Generated from protobuf field <code>string ClientNetWorkMode = 9;</code>
+     */
+    protected $ClientNetWorkMode = '';
 
     /**
      * Constructor.
@@ -73,7 +80,8 @@ class VodApplyUploadInfoRequest extends \Google\Protobuf\Internal\Message
      *     @type string $SessionKey
      *           上传重试时可选择带上的 Session 信息，作为下发参数的辅助信息 
      *     @type float $FileSize
-     *           上传的文件大小，单位为字节，非必填参数 
+     *           上传的文件大小，单位为字节。ClientNetWorkMode 为 vpc-inner
+     *           时必须传真实正数大小
      *     @type string $FileType
      *           上传的类型，可不填，默认为 media 
      *     @type string $FileName
@@ -84,6 +92,8 @@ class VodApplyUploadInfoRequest extends \Google\Protobuf\Internal\Message
      *           上传中文件的文件后缀 
      *     @type string $UploadHostPrefer
      *           上传域名偏好 
+     *     @type string $ClientNetWorkMode
+     *           客户端网络环境。vpc-inner 使用 TOS 内网上传，默认使用公网
      * }
      */
     public function __construct($data = NULL) {
@@ -144,7 +154,8 @@ class VodApplyUploadInfoRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * 上传的文件大小，单位为字节，非必填参数 
+     * 上传的文件大小，单位为字节。ClientNetWorkMode 为 vpc-inner
+     * 时必须传真实正数大小
      *
      * Generated from protobuf field <code>double FileSize = 3;</code>
      * @return float
@@ -155,7 +166,8 @@ class VodApplyUploadInfoRequest extends \Google\Protobuf\Internal\Message
     }
 
     /**
-     * 上传的文件大小，单位为字节，非必填参数 
+     * 上传的文件大小，单位为字节。ClientNetWorkMode 为 vpc-inner
+     * 时必须传真实正数大小
      *
      * Generated from protobuf field <code>double FileSize = 3;</code>
      * @param float $var
@@ -295,6 +307,32 @@ class VodApplyUploadInfoRequest extends \Google\Protobuf\Internal\Message
     {
         GPBUtil::checkString($var, True);
         $this->UploadHostPrefer = $var;
+
+        return $this;
+    }
+
+    /**
+     * 客户端网络环境。vpc-inner 使用 TOS 内网上传，默认使用公网
+     *
+     * Generated from protobuf field <code>string ClientNetWorkMode = 9;</code>
+     * @return string
+     */
+    public function getClientNetWorkMode()
+    {
+        return $this->ClientNetWorkMode;
+    }
+
+    /**
+     * 客户端网络环境。vpc-inner 使用 TOS 内网上传，默认使用公网
+     *
+     * Generated from protobuf field <code>string ClientNetWorkMode = 9;</code>
+     * @param string $var
+     * @return $this
+     */
+    public function setClientNetWorkMode($var)
+    {
+        GPBUtil::checkString($var, True);
+        $this->ClientNetWorkMode = $var;
 
         return $this;
     }
