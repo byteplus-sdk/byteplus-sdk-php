@@ -269,7 +269,7 @@ class SignatureV4
     private function buildRequestString(array $req)
     {
         if ($req['query']) {
-            $req['uri'] = $req['uri']->withQuery(Psr7\build_query($req['query']));
+            $req['uri'] = $req['uri']->withQuery(Query::build($req['query']));
         }
         return (string)$req['uri'];
     }
