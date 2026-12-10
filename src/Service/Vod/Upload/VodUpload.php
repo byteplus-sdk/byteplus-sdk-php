@@ -288,8 +288,8 @@ class VodUpload extends Vod
     {
         return function ($retries,
                          Request $request,
-                         Response $response = null,
-                         RequestException $exception = null) {
+                         ?Response $response = null,
+                         ?RequestException $exception = null) {
             if ($retries >= 3) {
                 return false;
             }
